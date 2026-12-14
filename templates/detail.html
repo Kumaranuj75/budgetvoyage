@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ dest.name }}{% endblock %}
+{% block content %}
+<section class="auth-page">
+  <div class="destination-card" style="max-width:700px;width:100%">
+    <div class="card-image" style="height:320px">
+      <img src="{{ dest.image_url }}" alt="{{ dest.name }}">
+    </div>
+    <div class="card-body">
+      <h3>{{ dest.name }}</h3>
+      <div class="card-meta">
+        <span>{{ dest.location }}</span>
+        <span class="rating">★ {{ dest.rating }}</span>
+      </div>
+      <p>{{ dest.description }}</p>
+      <div class="card-footer">
+        <span>From {{ dest.starting_location }}</span>
+        <span>~{{ dest.distance_km }} km</span>
+        <span>{{ dest.duration_days }} days</span>
+        <span>₹{{ '{:,.0f}'.format(dest.cost) }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

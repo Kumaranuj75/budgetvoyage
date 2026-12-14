@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Admin - BudgetVoyage{% endblock %}
+{% block content %}
+<section class="recommendations-section" style="padding-top:140px;min-height:100vh">
+  <div class="section-container">
+    <div class="section-header">
+      <h2>Admin Panel</h2>
+      <p>{{ destinations|length }} destinations · {{ user_count }} users · {{ bookmark_count }} saved trips</p>
+      <p><a href="{{ url_for('admin_add') }}" class="btn-secondary">+ Add destination</a></p>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="admin-table">
+        <tr><th>ID</th><th>Name</th><th>From</th><th>Cost</th><th>Km</th><th>Days</th><th>Rating</th><th></th></tr>
+        {% for d in destinations %}
+        <tr>
+          <td>{{ d.id }}</td>
+          <td>{{ d.name }}</td>
+          <td>{{ d.starting_location }}</td>
+          <td>₹{{ '{:,.0f}'.format(d.cost) }}</td>
+          <td>{{ d.distance_km }}</td>
+          <td>{{ d.duration_days }}</td>
+          <td>{{ d.rating }}</td>
+          <td>
+            <a href="{{ url_for('admin_edit', dest_id=d.id) }}">Edit</a>
+            <form method="POST" action="{{ url_for('admin_delete', dest_id=d.id) }}" style="display:inline"
+                  onsubmit="return confirm('Delete this destination?')">
+              <button type="submit" class="link-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

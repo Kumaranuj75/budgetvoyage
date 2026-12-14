@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - BudgetVoyage{% endblock %}
+{% block content %}
+<section class="recommendations-section" style="padding-top:140px;min-height:100vh">
+  <div class="section-container">
+    <div class="section-header">
+      <h2>Welcome, {{ username }}</h2>
+      <p>Your saved trips</p>
+      <p><a href="{{ url_for('logout') }}" style="color:#38bdf8">Logout</a></p>
+    </div>
+    <div class="destinations-grid">
+      {% for d in saved %}
+      <div class="destination-card">
+        <div class="card-image">
+          <img src="{{ d.image_url }}" alt="{{ d.name }}">
+          <span class="price-tag">₹{{ '{:,.0f}'.format(d.cost) }}</span>
+        </div>
+        <div class="card-body">
+          <h3><a href="{{ url_for('destination_detail', dest_id=d.id) }}" style="color:inherit;text-decoration:none">{{ d.name }}</a></h3>
+          <p>{{ d.description }}</p>
+          <form method="POST" action="{{ url_for('bookmark', dest_id=d.id) }}">
+            <button class="btn-secondary" style="cursor:pointer">Remove</button>
+          </form>
+        </div>
+      </div>
+      {% else %}
+      <p style="grid-column:1/-1;text-align:center;color:#94a3b8">
+        No saved trips yet. <a href="{{ url_for('home') }}" style="color:#38bdf8">Find one</a>.
+      </p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

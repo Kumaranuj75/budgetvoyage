@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Login - BudgetVoyage{% endblock %}
+{% block content %}
+<section class="auth-page">
+  <form method="POST" class="search-card auth-card">
+    <h2>Login</h2>
+    <div class="input-field">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" required>
+    </div>
+    <div class="input-field">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required>
+    </div>
+    <button type="submit" class="btn-primary">Login</button>
+    <a href="{{ url_for('register') }}">Need an account? Register</a>
+  </form>
+</section>
+{% endblock %}

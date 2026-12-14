@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if dest else 'Add' }} destination{% endblock %}
+{% block content %}
+<section class="auth-page">
+  <form method="POST" class="search-card auth-card" style="max-width:560px">
+    <h2>{{ 'Edit' if dest else 'Add' }} destination</h2>
+    <div class="input-field"><label>Name</label>
+      <input name="name" value="{{ dest.name if dest else '' }}" required></div>
+    <div class="input-field"><label>Location (state/country)</label>
+      <input name="location" value="{{ dest.location if dest else '' }}" required></div>
+    <div class="input-field"><label>Starting city</label>
+      <input name="starting_location" value="{{ dest.starting_location if dest else '' }}" required></div>
+    <div class="input-field"><label>Cost (₹)</label>
+      <input type="number" step="any" name="cost" value="{{ dest.cost if dest else '' }}" required></div>
+    <div class="input-field"><label>Distance (km)</label>
+      <input type="number" name="distance_km" value="{{ dest.distance_km if dest else '' }}" required></div>
+    <div class="input-field"><label>Duration (days)</label>
+      <input type="number" name="duration_days" value="{{ dest.duration_days if dest else '' }}" required></div>
+    <div class="input-field"><label>Rating (0-5)</label>
+      <input type="number" step="0.1" min="0" max="5" name="rating" value="{{ dest.rating if dest else 4.5 }}"></div>
+    <div class="input-field"><label>Image URL</label>
+      <input name="image_url" value="{{ dest.image_url if dest else '' }}"></div>
+    <div class="input-field"><label>Description</label>
+      <input name="description" value="{{ dest.description if dest else '' }}"></div>
+    <button type="submit" class="btn-primary">Save</button>
+    <a href="{{ url_for('admin') }}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

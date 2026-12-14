@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block content %}
+
+<body>
+
+
+
+    <!-- Main Hero Section with Background -->
+    <section class="hero-section">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+
+            <div class="badge">
+                <i class="fa-solid fa-compass"></i> Plan Your Next Adventure
+            </div>
+
+            <h1>Travel More. <br><span class="highlight-text">Spend Less.</span></h1>
+            <p>Where Your Budget Meets Your Journey.</p>
+
+            <!-- Search Form Card -->
+            <div class="form-container">
+                <form action="/search#destinations" method="GET" class="search-card">
+
+                    <div class="input-field">
+                        <label for="starting_location"><i class="fa-solid fa-location-crosshairs"></i> From</label>
+                        <input type="text" id="starting_location" name="starting_location" list="city-list"
+                            placeholder="Choose a city" autocomplete="off"
+                            value="{{ user_query.starting_location if user_query else '' }}" required>
+                        <datalist id="city-list">
+                            {% for c in cities %}<option value="{{ c }}">{% endfor %}
+                        </datalist>
+                    </div>
+
+                    <div class="input-field">
+                        <label for="budget"><i class="fa-solid fa-indian-rupee-sign"></i> Your Budget</label>
+                        <input type="number" id="budget" name="budget" placeholder="e.g. 15000" required>
+                    </div>
+
+                    <div class="input-field">
+                        <label for="distance"><i class="fa-solid fa-route"></i> Max Distance (km)</label>
+                        <input type="number" id="distance" name="distance" placeholder="e.g. 500">
+                    </div>
+
+                    <div class="input-field">
+                        <label for="duration"><i class="fa-regular fa-calendar-days"></i> Duration (Days)</label>
+                        <input type="number" id="duration" name="duration" placeholder="e.g. 4">
+                    </div>
+
+                    <div class="input-field" style="grid-column: 1 / -1;">
+                        <label for="destination_place"><i class="fa-solid fa-map-location-dot"></i> Destination
+                            (optional)</label>
+                        <input type="text" id="destination_place" name="destination_place"
+                            placeholder="e.g. Goa, Kerala, hills"
+                            value="{{ user_query.destination_place if user_query else '' }}">
+                    </div>
+
+                    <button type="submit" class="btn-primary">
+                        <span>Find My Trip</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Trust Badges -->
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <h4>500+</h4>
+                    <p>Destinations</p>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <h4>100%</h4>
+                    <p>Budget Match</p>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <h4>4.9★</h4>
+                    <p>User Rating</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Popular Recommended Destinations Section -->
+    <section id="destinations" class="recommendations-section">
+        <div class="section-container">
+            <div class="section-header">
+                {% if is_search %}
+                <div class="section-badge"><i class="fa-solid fa-magnifying-glass"></i> Search Results</div>
+                <h2>{{ destinations|length }} trip{{ '' if destinations|length == 1 else 's' }} found</h2>
+                <p>
+                    From <strong>{{ user_query.starting_location }}</strong>
+                    {% if user_query.destination_place %} · to <strong>{{ user_query.destination_place }}</strong>{% endif %}
+                    {% if user_query.budget %} · under ₹{{ '{:,.0f}'.format(user_query.budget) }}{% endif %}
+                    {% if user_query.distance %} · within {{ user_query.distance }} km{% endif %}
+                    {% if user_query.duration %} · up to {{ user_query.duration }} days{% endif %}
+                    · <a href="{{ url_for('home') }}" style="color:#38bdf8">Clear search</a>
+                </p>
+                {% else %}
+                <div class="section-badge"><i class="fa-solid fa-fire"></i> Trending Destinations</div>
+                <h2>Recommended Voyages</h2>
+                <p>Popular getaways that offer incredible experiences without breaking your budget.</p>
+                {% endif %}
+            </div>
+
+            <div class="destinations-grid">
+
+                {% for d in destinations %}
+                <div class="destination-card">
+                    <div class="card-image">
+                        <img src="{{ d.image_url }}" alt="{{ d.name }}">
+                        <span class="price-tag">₹{{ '{:,.0f}'.format(d.cost) }}</span>
+                        <form method="POST" action="{{ url_for('bookmark', dest_id=d.id) }}">
+                            <button type="submit" class="bookmark-btn" title="Save trip"><i
+                                    class="fa-regular fa-bookmark"></i></button>
+                        </form>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-meta">
+                            <span>{{ d.location }}</span>
+                            <span class="rating">★ {{ d.rating }}</span>
+                        </div>
+                        <h3>
+                            <a href="{{ url_for('destination_detail', dest_id=d.id) }}"
+                                style="color:inherit;text-decoration:none">{{ d.name }}</a>
+                        </h3>
+                        <p>{{ d.description }}</p>
+                        <div class="card-footer">
+                            <span>~{{ d.distance_km }} km</span>
+                            <span>{{ d.duration_days }} Days</span>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <p style="grid-column:1/-1;text-align:center;color:#94a3b8">No trips match. Try a bigger budget or
+                    distance.</p>
+                {% endfor %}
+
+            </div>
+        </div>
+    </section>
+
+    {% endblock %}
