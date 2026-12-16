@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}My Bookings - BudgetVoyage{% endblock %}
+{% block content %}
+<section class="recommendations-section" style="padding-top:140px;min-height:100vh">
+  <div class="section-container">
+    <div class="section-header">
+      <h2>My Bookings</h2>
+      <p>Your trips and their status</p>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="admin-table">
+        <tr><th>#</th><th>Trip</th><th>Date</th><th>People</th><th>Facilities</th><th>Total</th><th>Status</th><th></th></tr>
+        {% for b, d in rows %}
+        <tr>
+          <td>{{ b.id }}</td>
+          <td><a href="{{ url_for('destination_detail', dest_id=d.id) }}">{{ d.name }}</a></td>
+          <td>{{ b.travel_date.strftime('%d %b %Y') }}</td>
+          <td>{{ b.travelers }}</td>
+          <td>{{ b.facilities or 'Base package only' }}</td>
+          <td>₹{{ '{:,.0f}'.format(b.total_cost) }}</td>
+          <td>{{ b.status }}</td>
+          <td>
+            {% if b.status == 'Confirmed' %}
+            <form method="POST" action="{{ url_for('cancel_booking', booking_id=b.id) }}" style="display:inline"
+                  onsubmit="return confirm('Cancel this booking?')">
+              <button type="submit" class="link-danger">Cancel</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" style="text-align:center;color:#94a3b8">No bookings yet. <a href="{{ url_for('home') }}">Find a trip</a>.</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

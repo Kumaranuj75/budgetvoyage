@@ -1,4 +1,5 @@
 import os
+from datetime import date, datetime, timedelta
 from functools import wraps
 from flask import abort
 from flask import Flask, render_template, redirect, url_for, request, flash
@@ -63,6 +64,28 @@ class Bookmark(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
     destination_id = db.Column(db.Integer, db.ForeignKey("destination.id"), nullable=False)
     __table_args__ = (db.UniqueConstraint("user_id", "destination_id"),)
+
+
+
+class Facility(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    price = db.Column(db.Float, nullable=False)
+    per_day = db.Column(db.Boolean, default=False)
+
+
+class Booking(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    destination_id = db.Column(db.Integer, db.ForeignKey("destination.id"), nullable=False)
+    travel_date = db.Column(db.Date, nullable=False)
+    travelers = db.Column(db.Integer, nullable=False)
+    facilities = db.Column(db.Text, default="")
+    total_cost = db.Column(db.Float, nullable=False)
+    status = db.Column(db.String(20), default="Confirmed")
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
 
 
 
@@ -183,6 +206,24 @@ with app.app_context():
 def get_cities():
     rows = db.session.query(Destination.starting_location).distinct().order_by(Destination.starting_location).all()
     return [r[0] for r in rows]
+
+
+
+DEFAULT_FACILITIES = [
+    ("Hotel stay (3-star)", 1200, True),
+    ("Meals (breakfast + dinner)", 600, True),
+    ("Local transport / cab", 500, True),
+    ("Local guide", 400, True),
+    ("Adventure activities", 1500, False),
+    ("Travel insurance", 300, False),
+]
+
+with app.app_context():
+    if Facility.query.count() == 0:
+        for name, price, per_day in DEFAULT_FACILITIES:
+            db.session.add(Facility(name=name, price=price, per_day=per_day))
+        db.session.commit()
+
 
 
 # --- Main & Search Routes ---
@@ -346,6 +387,88 @@ def bookmark(dest_id):
 
 
 
+# --- Booking ---
+
+
+def calc_total(dest, chosen, travelers):
+    per_person = dest.cost + sum(
+        f.price * (dest.duration_days if f.per_day else 1) for f in chosen
+    )
+    return per_person * travelers
+
+
+@app.route("/book/<int:dest_id>", methods=["GET", "POST"])
+@login_required
+def book(dest_id):
+    dest = db.session.get(Destination, dest_id)
+    if not dest:
+        abort(404)
+
+    if request.method == "POST":
+        try:
+            travel_date = datetime.strptime(request.form["travel_date"], "%Y-%m-%d").date()
+            travelers = int(request.form["travelers"])
+        except (KeyError, ValueError):
+            flash("Please enter a valid date and number of travelers.")
+            return redirect(url_for("book", dest_id=dest_id))
+
+        if travel_date <= date.today():
+            flash("Please choose a future travel date.")
+            return redirect(url_for("book", dest_id=dest_id))
+        if not 1 <= travelers <= 10:
+            flash("Travelers must be between 1 and 10.")
+            return redirect(url_for("book", dest_id=dest_id))
+
+        chosen_ids = request.form.getlist("facilities", type=int)
+        chosen = Facility.query.filter(Facility.id.in_(chosen_ids)).all() if chosen_ids else []
+
+        booking = Booking(
+            user_id=current_user.id,
+            destination_id=dest.id,
+            travel_date=travel_date,
+            travelers=travelers,
+            facilities=", ".join(f.name for f in chosen),
+            total_cost=calc_total(dest, chosen, travelers),
+        )
+        db.session.add(booking)
+        db.session.commit()
+        flash("Booking confirmed!")
+        return redirect(url_for("my_bookings"))
+
+    return render_template(
+        "book.html",
+        dest=dest,
+        facilities=Facility.query.all(),
+        min_date=(date.today() + timedelta(days=1)).isoformat(),
+    )
+
+
+@app.route("/my-bookings")
+@login_required
+def my_bookings():
+    rows = (
+        db.session.query(Booking, Destination)
+        .join(Destination, Destination.id == Booking.destination_id)
+        .filter(Booking.user_id == current_user.id)
+        .order_by(Booking.created_at.desc())
+        .all()
+    )
+    return render_template("my_bookings.html", rows=rows)
+
+
+@app.route("/booking/<int:booking_id>/cancel", methods=["POST"])
+@login_required
+def cancel_booking(booking_id):
+    booking = db.session.get(Booking, booking_id)
+    if not booking or booking.user_id != current_user.id:
+        abort(404)
+    booking.status = "Cancelled"
+    db.session.commit()
+    flash("Booking cancelled.")
+    return redirect(url_for("my_bookings"))
+
+
+
 
 # --- Admin ---
 
@@ -423,6 +546,9 @@ def admin_edit(dest_id):
 @admin_required
 def admin_delete(dest_id):
     dest = db.session.get(Destination, dest_id)
+    if dest and Booking.query.filter_by(destination_id=dest_id).first():
+        flash("Cannot delete: this destination has bookings.")
+        return redirect(url_for("admin"))
     if dest:
         Bookmark.query.filter_by(destination_id=dest_id).delete()
         db.session.delete(dest)
@@ -431,7 +557,23 @@ def admin_delete(dest_id):
     return redirect(url_for("admin"))
 
 
-
+@app.route("/admin/bookings")
+@admin_required
+def admin_bookings():
+    rows = (
+        db.session.query(Booking, Destination, User)
+        .join(Destination, Destination.id == Booking.destination_id)
+        .join(User, User.id == Booking.user_id)
+        .order_by(Booking.created_at.desc())
+        .all()
+    )
+    confirmed = [b for b, d, u in rows if b.status == "Confirmed"]
+    return render_template(
+        "admin_bookings.html",
+        rows=rows,
+        confirmed_count=len(confirmed),
+        confirmed_total=sum(b.total_cost for b in confirmed),
+    )
 
 
 

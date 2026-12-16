@@ -19,6 +19,7 @@
         <span>{{ dest.duration_days }} days</span>
         <span>₹{{ '{:,.0f}'.format(dest.cost) }}</span>
       </div>
+            <a href="{{ url_for('book', dest_id=dest.id) }}" class="btn-secondary" style="display:inline-block;margin-top:16px">Book now</a>
     </div>
   </div>
 </section>

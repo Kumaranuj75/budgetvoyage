@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}All Bookings - Admin{% endblock %}
+{% block content %}
+<section class="recommendations-section" style="padding-top:140px;min-height:100vh">
+  <div class="section-container">
+    <div class="section-header">
+      <h2>All Bookings</h2>
+      <p>{{ rows|length }} total · {{ confirmed_count }} confirmed · ₹{{ '{:,.0f}'.format(confirmed_total) }} confirmed value</p>
+      <p><a href="{{ url_for('admin') }}" class="btn-secondary">← Back to admin</a></p>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="admin-table">
+        <tr>
+          <th>#</th><th>User</th><th>Trip</th><th>Travel date</th><th>People</th>
+          <th>Facilities</th><th>Total</th><th>Status</th><th>Booked on</th>
+        </tr>
+        {% for b, d, u in rows %}
+        <tr>
+          <td>{{ b.id }}</td>
+          <td>{{ u.username }}</td>
+          <td>{{ d.name }}</td>
+          <td>{{ b.travel_date.strftime('%d %b %Y') }}</td>
+          <td>{{ b.travelers }}</td>
+          <td>{{ b.facilities or 'Base package only' }}</td>
+          <td>₹{{ '{:,.0f}'.format(b.total_cost) }}</td>
+          <td>{{ b.status }}</td>
+          <td>{{ b.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" style="text-align:center;color:#94a3b8">No bookings yet.</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Book {{ dest.name }}{% endblock %}
+{% block content %}
+<section class="auth-page">
+  <form method="POST" class="search-card auth-card" style="max-width:600px" id="book-form"
+        data-base="{{ dest.cost }}" data-days="{{ dest.duration_days }}">
+    <h2>Book {{ dest.name }}</h2>
+    <p style="color:#94a3b8">{{ dest.location }} · {{ dest.duration_days }} days · base package ₹{{ '{:,.0f}'.format(dest.cost) }} per person</p>
+
+    <div class="input-field">
+      <label for="travel_date">Travel date</label>
+      <input type="date" id="travel_date" name="travel_date" min="{{ min_date }}" required>
+    </div>
+    <div class="input-field">
+      <label for="travelers">Travelers</label>
+      <input type="number" id="travelers" name="travelers" min="1" max="10" value="1" required>
+    </div>
+    <div class="input-field">
+      <label>Add facilities</label>
+      {% for f in facilities %}
+      <label class="facility">
+        <input type="checkbox" name="facilities" value="{{ f.id }}"
+               data-price="{{ f.price }}" data-perday="{{ 1 if f.per_day else 0 }}">
+        {{ f.name }} — ₹{{ '{:,.0f}'.format(f.price) }} {{ 'per person / day' if f.per_day else 'per person' }}
+      </label>
+      {% endfor %}
+    </div>
+
+    <h3>Total: <span id="total"></span></h3>
+    <button type="submit" class="btn-primary">Confirm booking</button>
+    <a href="{{ url_for('destination_detail', dest_id=dest.id) }}">Back to trip</a>
+  </form>
+</section>
+
+<script>
+  const form = document.getElementById('book-form');
+  function update() {
+    const base = parseFloat(form.dataset.base);
+    const days = parseInt(form.dataset.days);
+    const n = parseInt(document.getElementById('travelers').value) || 1;
+    let perPerson = base;
+    form.querySelectorAll('input[name=facilities]:checked').forEach(function (c) {
+      perPerson += parseFloat(c.dataset.price) * (c.dataset.perday === '1' ? days : 1);
+    });
+    document.getElementById('total').textContent = '₹' + Math.round(perPerson * n).toLocaleString('en-IN');
+  }
+  form.addEventListener('input', update);
+  update();
+</script>
+{% endblock %}

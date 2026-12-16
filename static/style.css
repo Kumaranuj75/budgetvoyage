@@ -493,3 +493,10 @@ body {
 .admin-table th{color:#94a3b8;font-size:12px;text-transform:uppercase}
 .admin-table a{color:#38bdf8;margin-right:10px}
 .link-danger{background:none;border:none;color:#f87171;cursor:pointer;font-size:14px}
+
+
+
+
+
+.input-field .facility{display:flex;align-items:center;gap:8px;text-transform:none;font-size:14px;font-weight:500;color:#e2e8f0;letter-spacing:0;margin-bottom:8px}
+.input-field .facility input{width:auto;padding:0}
