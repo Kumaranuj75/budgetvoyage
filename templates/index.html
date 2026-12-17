@@ -54,9 +54,24 @@
                             value="{{ user_query.destination_place if user_query else '' }}">
                     </div>
 
+                    <div class="input-field">
+                        <label for="sort">Sort by</label>
+                        <select id="sort" name="sort">
+                            <option value="nearest">Nearest first</option>
+                            <option value="cheapest">Cheapest first</option>
+                            <option value="rating">Top rated</option>
+                            <option value="shortest">Shortest trip</option>
+                        </select>
+                    </div>
+
+
+
                     <button type="submit" class="btn-primary">
                         <span>Find My Trip</span>
                         <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                    <button type="submit" formaction="{{ url_for('surprise') }}" formnovalidate class="btn-secondary">
+                        🎲 Surprise me
                     </button>
                 </form>
             </div>
@@ -91,7 +106,8 @@
                 <h2>{{ destinations|length }} trip{{ '' if destinations|length == 1 else 's' }} found</h2>
                 <p>
                     From <strong>{{ user_query.starting_location }}</strong>
-                    {% if user_query.destination_place %} · to <strong>{{ user_query.destination_place }}</strong>{% endif %}
+                    {% if user_query.destination_place %} · to <strong>{{ user_query.destination_place }}</strong>{%
+                    endif %}
                     {% if user_query.budget %} · under ₹{{ '{:,.0f}'.format(user_query.budget) }}{% endif %}
                     {% if user_query.distance %} · within {{ user_query.distance }} km{% endif %}
                     {% if user_query.duration %} · up to {{ user_query.duration }} days{% endif %}

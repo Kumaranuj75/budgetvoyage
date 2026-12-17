@@ -242,6 +242,7 @@ def search():
     budget = request.args.get("budget", type=float)
     distance = request.args.get("distance", type=int)
     duration = request.args.get("duration", type=int)
+    sort = request.args.get("sort", "nearest")
 
     query = Destination.query
 
@@ -265,7 +266,13 @@ def search():
     if duration is not None and duration > 0:
         query = query.filter(Destination.duration_days <= duration)
 
-    results = query.order_by(Destination.distance_km.asc(), Destination.cost.asc()).all()
+    orders = {
+        "nearest": (Destination.distance_km.asc(), Destination.cost.asc()),
+        "cheapest": (Destination.cost.asc(),),
+        "rating": (Destination.rating.desc(),),
+        "shortest": (Destination.duration_days.asc(), Destination.cost.asc()),
+    }
+    results = query.order_by(*orders.get(sort, orders["nearest"])).all()
 
     return render_template(
         "index.html",
@@ -280,6 +287,18 @@ def search():
             "duration": duration,
         },
     )
+
+
+@app.route("/surprise")
+def surprise():
+    dest = Destination.query.order_by(db.func.random()).first()
+    if not dest:
+        flash("No trips available yet.")
+        return redirect(url_for("home"))
+    return redirect(url_for("destination_detail", dest_id=dest.id))
+
+
+
 
 
 @app.route("/destination/<int:dest_id>")
@@ -579,3 +598,5 @@ def admin_bookings():
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
+
+    
